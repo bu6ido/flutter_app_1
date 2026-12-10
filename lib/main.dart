@@ -30,22 +30,41 @@ class Post {
   }
 }
 
-class PostViewModel extends ChangeNotifier {
+abstract class PaginationViewModel extends ChangeNotifier {
+  int get currentPage;
+  int get pageSize;
+  int get totalItems;
+  int get totalPages;
+  bool get hasNextPage;
+  bool get hasPreviousPage;
+
+  void nextPage();
+  void previousPage();
+  void goToPage(int page);
+}
+
+class PostViewModel extends PaginationViewModel {
   List<Post> _posts = [];
   String _errorMessage = '';
   bool _isLoading = false;
   int _currentPage = 0;
-  int _pageSize = 10;
+  final int _pageSize = 10;
   int _totalItems = 0;
 
   List<Post> get posts => _posts;
   String get errorMessage => _errorMessage;
   bool get isLoading => _isLoading;
+  @override
   int get currentPage => _currentPage;
+  @override
   int get pageSize => _pageSize;
+  @override
   int get totalItems => _totalItems;
+  @override
   int get totalPages => _totalItems > 0 ? (_totalItems / _pageSize).ceil() : 0;
+  @override
   bool get hasNextPage => _currentPage < totalPages - 1;
+  @override
   bool get hasPreviousPage => _currentPage > 0;
 
   Future<void> fetchPosts({int? page}) async {
@@ -90,18 +109,21 @@ class PostViewModel extends ChangeNotifier {
     }
   }
 
+  @override
   void nextPage() {
     if (hasNextPage) {
       fetchPosts(page: _currentPage + 1);
     }
   }
 
+  @override
   void previousPage() {
     if (hasPreviousPage) {
       fetchPosts(page: _currentPage - 1);
     }
   }
 
+  @override
   void goToPage(int page) {
     if (page >= 0 && page < totalPages) {
       fetchPosts(page: page);
@@ -110,7 +132,7 @@ class PostViewModel extends ChangeNotifier {
 }
 
 class Pagination extends StatelessWidget {
-  final PostViewModel viewModel;
+  final PaginationViewModel viewModel;
 
   const Pagination({super.key, required this.viewModel});
 
